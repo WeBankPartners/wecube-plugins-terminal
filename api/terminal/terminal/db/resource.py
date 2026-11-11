@@ -97,6 +97,10 @@ class PermissionRole(crud.ResourceBase):
 class Permission(MetaCRUD):
     orm_meta = models.Permission
     _default_order = ['-id']
+    # assets 与 roles 都是一对多。joinedload 会把两张表 LEFT JOIN 到同一条 SQL，
+    # 结果行数是「资产数 × 角色数」，expression 又是 TEXT，打开终端时容易把连接打满，
+    # MySQL 返回 2013 Lost connection during query。selectinload 分两次按主键取回。
+    _dynamic_load_method = 'selectinload'
     _validate = [
         crud.ColumnValidator(field='name',
                              rule=my_validator.LengthValidator(1, 36),
