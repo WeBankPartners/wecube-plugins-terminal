@@ -28,12 +28,15 @@ class PodClient:
     def __init__(
         self,
         io_loop: Optional[IOLoop] = None,
+        *,
+        ignored_containers: str = "",
     ):
         self.api_server = None
         self.token = None
         self.namespace = 'default'
         self.pod_name = None
         self.container = None
+        self._ignored_containers = {name.strip() for name in ignored_containers.split(",")} - {""}
 
         self.io_loop = io_loop or IOLoop.current()
 
@@ -75,6 +78,27 @@ class PodClient:
         self.pod_name = pod_name
         self.container = container
 
+    def _select_container(self) -> str:
+        pod = self.api.read_namespaced_pod(self.pod_name, self.namespace, _request_timeout=10)
+        candidates = [
+            container.name
+            for container in pod.spec.containers
+            if container.name not in self._ignored_containers
+        ]
+        if len(candidates) == 1:
+            return candidates[0]
+
+        pod_name = f"{self.namespace}/{self.pod_name}"
+        if not candidates:
+            raise ValueError(
+                f"No regular containers remain in pod {pod_name} after applying "
+                "TERMINAL_POD_IGNORED_CONTAINERS."
+            )
+        raise ValueError(
+            f"Multiple regular containers remain in pod {pod_name} after applying "
+            f"TERMINAL_POD_IGNORED_CONTAINERS ({', '.join(candidates)})."
+        )
+
     # ==========================================================
     # 创建 Shell
     # ==========================================================
@@ -97,13 +121,17 @@ class PodClient:
         if command is None:
             command = ["/bin/bash"]
 
+        container = self.container
+        if not container and self._ignored_containers:
+            container = self._select_container()
+
         self.forward_stream = forward_stream
 
         self.ws_client = stream(
             self.api.connect_post_namespaced_pod_exec,
             self.pod_name,
             self.namespace,
-            container=self.container,
+            container=container,
             command=command,
             stderr=True,
             stdin=True,

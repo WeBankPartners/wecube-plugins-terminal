@@ -332,7 +332,9 @@ class PodHandler(tornado.websocket.WebSocketHandler):
         super().__init__(application, request, **kwargs)
         self._auth_user = None
         self._asset_info = None
-        self._pod_client = pod.PodClient()
+        self._pod_client = pod.PodClient(
+            ignored_containers=CONF.get('pod_ignored_containers', '') or '',
+        )
         self._pod_meta = None
         self._timer_client_close_check = None
         self._timer_client_idle_check = None

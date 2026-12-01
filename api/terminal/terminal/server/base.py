@@ -38,7 +38,7 @@ def decrypt_rsa(secret_key, encrypt_text):
                   'platform_encrypt_seed', 's3_server_url', 's3_access_key', 's3_secret_key', 's3_bucket', 'mode',
                   'log_level','asset_expr_pod_to_cluster', 'asset_cluster_field_api', 'asset_cluster_field_token',
                   'asset_cluster_field_namespace', 'asset_expr_pod_to_namespace', 'asset_namespace_field_name',
-                  'asset_namespace_field_cluster')
+                  'asset_namespace_field_cluster', 'pod_ignored_containers')
 def get_env_value(value, origin_value):
     prefix = 'ENV@'
     encrypt_prefix = 'RSA@'

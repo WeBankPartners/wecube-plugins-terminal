@@ -34,6 +34,7 @@ Terminal插件提供了远程终端接入能力，在用户既有权限内更加
 | TERMINAL_FIELD_NAME              | name                 | 从TERMINAL_ASSET_TYPE数据中提取的名称字段                                                                                                                  |
 | TERMINAL_FIELD_IP                | ip_address           | 从TERMINAL_ASSET_TYPE中主机类实体提取的登陆IP字段                                                                                                          |
 | TERMINAL_FIELD_POD_IP            | ip_address           | 从TERMINAL_ASSET_TYPE中Pod类实体（实体名包含pod）提取的IP字段，用于前端展示                                                                                |
+| TERMINAL_POD_IGNORED_CONTAINERS   | 空                   | Pod 终端自动选择容器时按名称忽略的常规容器，以逗号分隔，例如 `package-downloader,log-exporter`。过滤后必须恰好剩一个常规容器。启用时 Kubernetes 凭据需具备 `get pods` 权限。 |
 | TERMINAL_FIELD_PORT              | login_port           | 从TERMINAL_ASSET_TYPE数据中提取的登陆端口字段                                                                                                              |
 | TERMINAL_FIELD_USER              | root_user_name       | 从TERMINAL_ASSET_TYPE数据中提取的登陆用户名字段                                                                                                            |
 | TERMINAL_FIELD_PASSWORD          | root_user_password   | 从TERMINAL_ASSET_TYPE数据中提取的登陆密码字段，支持qcloud/saltstack的{cipher_a}加密数据                                                                    |
